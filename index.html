@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎄 С Новым годом 2026</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+  min-height:100vh;
+  font-family:'Segoe UI',sans-serif;
+  background:
+    radial-gradient(circle at top,#b7d6f5,#7aa7d9 40%,#5c8dc4 70%);
+  color:#24324a;
+  overflow:hidden;
+}
+
+/* CANVAS */
+canvas{
+  position:fixed;
+  inset:0;
+  z-index:0;
+}
+
+/* SNOW */
+.snow{
+  position:fixed;
+  top:-20px;
+  color:#fff;
+  opacity:.9;
+  animation:fall linear infinite;
+  z-index:1;
+  pointer-events:none;
+}
+@keyframes fall{to{transform:translateY(110vh)}}
+
+/* CENTER */
+.center{
+  position:relative;
+  z-index:2;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
+
+/* CARD */
+.card{
+  width:100%;
+  max-width:480px;
+  padding:36px 28px;
+  text-align:center;
+  border-radius:32px;
+  background:rgba(255,255,255,.55);
+  backdrop-filter:blur(10px);
+  box-shadow:0 25px 80px rgba(60,100,150,.35);
+  animation:fade 1.2s ease;
+}
+
+@keyframes fade{
+  from{opacity:0;transform:scale(.96)}
+  to{opacity:1;transform:scale(1)}
+}
+
+h1{
+  font-size:clamp(28px,6vw,38px);
+  font-weight:800;
+  color:#1f2f4f;
+}
+
+.name{
+  margin-top:10px;
+  font-size:20px;
+  color:#b8860b;
+  font-weight:600;
+}
+
+.year{
+  margin:14px 0;
+  font-size:72px;
+  font-weight:900;
+  color:#b8860b;
+}
+
+.text{
+  margin-top:14px;
+  font-size:15.5px;
+  line-height:1.7;
+}
+
+.buttons{
+  margin-top:22px;
+  display:flex;
+  gap:12px;
+  justify-content:center;
+  flex-wrap:wrap;
+}
+
+button{
+  padding:12px 26px;
+  border:none;
+  border-radius:24px;
+  cursor:pointer;
+  font-weight:700;
+  background:linear-gradient(135deg,#ffd700,#ffb300);
+  color:#2c2c2c;
+  transition:.15s;
+}
+
+button.secondary{
+  background:#ffffff;
+}
+
+button:active{transform:scale(.95)}
+
+.from{
+  margin-top:16px;
+  font-size:14px;
+  opacity:.8;
+}
+
+/* MODAL */
+.modal{
+  position:fixed;
+  inset:0;
+  background:rgba(180,210,240,.85);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index:5;
+}
+
+.modal-box{
+  background:rgba(255,255,255,.7);
+  padding:28px;
+  border-radius:26px;
+  text-align:center;
+  max-width:320px;
+  width:90%;
+}
+
+.modal input{
+  margin-top:14px;
+  width:100%;
+  padding:10px;
+  border-radius:16px;
+  border:none;
+  outline:none;
+  text-align:center;
+  font-size:15px;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="fx"></canvas>
+
+<!-- MODAL -->
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <h2>🎄 С наступающим!</h2>
+    <p style="margin-top:8px;font-size:14px">
+      Как тебя зовут?
+    </p>
+    <input id="username" placeholder="Имя">
+    <button style="margin-top:14px" onclick="start()">Продолжить ✨</button>
+  </div>
+</div>
+
+<div class="center">
+  <div class="card" id="card" style="display:none">
+    <h1>С Новым годом 🎄</h1>
+    <div class="name" id="name"></div>
+    <div class="year">2026</div>
+
+    <div class="text" id="wish"></div>
+
+    <div class="buttons">
+      <button onclick="fullFireworks()">🎆 Праздничный Режим</button>
+      <button class="secondary" onclick="changeWish()">💌 Ещё</button>
+      <button class="secondary" onclick="toggleMode()">🕯️Спокойный Режим</button>
+    </div>
+
+    <div class="from">Пусть зима будет доброй, а год счастливым ✨</div>
+  </div>
+</div>
+
+<script>
+/* SNOW */
+for(let i=0;i<220;i++){
+  const s=document.createElement('div');
+  s.className='snow';
+  s.textContent='❄';
+  s.style.left=Math.random()*100+'vw';
+  s.style.fontSize=8+Math.random()*24+'px';
+  s.style.animationDuration=4+Math.random()*10+'s';
+  document.body.appendChild(s);
+}
+
+/* WISHES */
+const wishes=[
+`Пусть Новый 2026 год подарит тебе тепло,
+спокойствие и уверенность.
+Пусть каждый день будет наполнен светом,
+а рядом будут люди, с которыми хорошо и радостно.`,
+
+`Желаю, чтобы этот год стал мягким и добрым.
+Пусть сбываются мечты,
+пусть в доме будет уют,
+а в душе — гармония.`,
+
+`Пусть Новый год принесёт хорошие новости,
+искренние улыбки и чувство,
+что всё обязательно будет хорошо.`,
+
+`Желаю, чтобы каждый месяц
+дарил повод радоваться,
+а каждый день оставлял
+что-то тёплое в сердце.`,
+
+`Пусть зима будет красивой,
+год — счастливым,
+а жизнь — наполненной смыслом и радостью.`
+];
+
+function randomWish(){
+  return wishes[Math.floor(Math.random()*wishes.length)];
+}
+
+function changeWish(){
+  document.getElementById('wish').textContent=randomWish();
+}
+
+/* START */
+let festive=true;
+function start(){
+  const name=document.getElementById('username').value.trim();
+  if(!name) return;
+  modal.style.display='none';
+  card.style.display='block';
+  document.getElementById('name').textContent='Для тебя, '+name;
+  changeWish();
+  sparkles();
+  fullFireworks();
+}
+
+/* MODE */
+function toggleMode(){
+  festive=!festive;
+}
+
+/* FIREWORKS */
+const canvas=document.getElementById('fx');
+const ctx=canvas.getContext('2d');
+function resize(){canvas.width=innerWidth;canvas.height=innerHeight}
+resize();addEventListener('resize',resize);
+
+let particles=[];
+class P{
+  constructor(x,y,c){
+    const a=Math.random()*Math.PI*2;
+    const s=Math.random()*8+3;
+    this.x=x;this.y=y;
+    this.vx=Math.cos(a)*s;
+    this.vy=Math.sin(a)*s;
+    this.a=1;this.c=c;
+  }
+  u(){this.vx*=.96;this.vy*=.96;this.x+=this.vx;this.y+=this.vy;this.a-=.01}
+  d(){
+    ctx.globalAlpha=this.a;
+    ctx.fillStyle=this.c;
+    ctx.beginPath();
+    ctx.arc(this.x,this.y,3,0,Math.PI*2);
+    ctx.fill();
+    ctx.globalAlpha=1;
+  }
+}
+
+function burst(x,y,count=120){
+  const colors=['#ffd700','#ff5555','#ffffff'];
+  const c=colors[Math.floor(Math.random()*colors.length)];
+  for(let i=0;i<count;i++)particles.push(new P(x,y,c));
+}
+
+function fullFireworks(){
+  for(let i=0;i<(festive?14:6);i++){
+    setTimeout(()=>{
+      burst(
+        Math.random()*innerWidth,
+        Math.random()*innerHeight,
+        festive?140:70
+      );
+    },i*260);
+  }
+}
+
+function sparkles(){
+  for(let i=0;i<6;i++){
+    setTimeout(()=>{
+      burst(innerWidth/2,innerHeight/3,100);
+    },i*200);
+  }
+}
+
+/* AUTO */
+setInterval(()=>{
+  if(festive) burst(Math.random()*innerWidth,innerHeight*0.3,80);
+},10000);
+
+(function anim(){
+  ctx.fillStyle='rgba(255,255,255,.15)';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  particles=particles.filter(p=>p.a>0);
+  particles.forEach(p=>{p.u();p.d()});
+  requestAnimationFrame(anim);
+})();
+</script>
+
+</body>
+</html>
